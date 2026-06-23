@@ -14,7 +14,8 @@
                     <div class="grid sm:grid-cols-2 grid-cols-1 gap-6">
                                 <img src="{{ setting('contact_page_image') }}"
                                      class="w-full h-full object-cover rounded-xl shadow-lg transform hover:scale-95 transition-transform duration-300"
-                                     alt="{{ __('contact::lang.settings.page_image') }}">
+                                     alt="{{ __('contact::lang.settings.page_image') }}"
+                                     loading="lazy">
                     <div class="card">
                         <div class="card-body">
                         <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ __('contact::lang.title_page') }}</h1>

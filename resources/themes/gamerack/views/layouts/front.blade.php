@@ -24,6 +24,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     @yield('styles')
     @vite('resources/themes/gamerack/css/app.scss')
@@ -116,7 +117,7 @@
                     <div class="flex-none me-4 md:me-8">
                         @if (setting('theme_header_logo', false))
                             <a href="/" class="flex items-center">
-                                <img class="h-9 w-auto" src="{{ setting('app_logo_text', asset('images/logo.png')) }}" alt="{{ setting('app_name') }}">
+                                <img class="h-9 w-auto" src="{{ setting('app_logo_text', asset('images/logo.png')) }}" alt="{{ setting('app_name') }}" height="36" fetchpriority="high">
                             </a>
                         @else
                             <a href="/" class="text-xl font-black tracking-tight text-white" style="font-family:'Outfit',sans-serif;">
@@ -302,7 +303,7 @@
                     {{-- Header sidebar --}}
                     <div class="flex items-center justify-between mb-6">
                         @if (setting('theme_header_logo', false))
-                            <img class="h-8 w-auto" src="{{ setting('app_logo_text', asset('images/logo.png')) }}" alt="{{ setting('app_name') }}">
+                            <img class="h-8 w-auto" src="{{ setting('app_logo_text', asset('images/logo.png')) }}" alt="{{ setting('app_name') }}" height="32" loading="lazy">
                         @else
                             <span class="text-lg font-black text-white" style="font-family:'Outfit',sans-serif;">{{ setting('app_name', 'GameRack') }}</span>
                         @endif
@@ -379,7 +380,7 @@
 {!! app('seo')->foot('front') !!}
 <form method="POST" action="{{ route('logout') }}" id="logout-form">@csrf</form>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" async></script>
 <script>
 (function() {
     // ===== MOBILE MENU =====
@@ -448,6 +449,7 @@
     document.querySelectorAll('.confirmation-popup').forEach(function(el) {
         el.addEventListener('submit', function(e) {
             e.preventDefault();
+            if (typeof Swal === 'undefined') { el.submit(); return; }
             Swal.fire({
                 text: el.getAttribute('data-text') ?? '{{ __('admin.doyouwantreally') }}',
                 icon: el.getAttribute('data-icon') ?? 'warning',

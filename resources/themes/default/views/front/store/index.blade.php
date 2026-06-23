@@ -39,8 +39,10 @@
                         @if ($group->image)
                             <div class="h-52 flex flex-col justify-center items-center bg-indigo-600 rounded-t-xl">
                                 <img src="{{ Storage::url($group->image) }}"
-                                    class="{{ $group->useImageAsBackground() ? 'h-full w-full' : 'h-32 w-32' }}"
-                                    alt="{{ $group->trans('name') }}">
+                                    class="{{ $group->useImageAsBackground() ? 'h-full w-full object-cover' : 'h-32 w-32' }}"
+                                    alt="{{ $group->trans('name') }}"
+                                    loading="lazy"
+                                    @unless($group->useImageAsBackground()) width="128" height="128" @endunless>
                             </div>
                         @endif
                         <div class="p-4 md:p-6">
