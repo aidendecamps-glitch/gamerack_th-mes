@@ -25,6 +25,15 @@ class SeoService
 {
     private array $local = [];
 
+    private array $pageMeta = [];
+
+    public function setPageMeta(string $title = '', string $description = '', string $image = ''): void
+    {
+        if ($title !== '')       $this->pageMeta['title']       = $title;
+        if ($description !== '') $this->pageMeta['description'] = $description;
+        if ($image !== '')       $this->pageMeta['image']       = $image;
+    }
+
     public function addHead(string $content, string $context = 'front'): void
     {
         $head = $this->get('seo_head_'.$context);
@@ -118,8 +127,9 @@ class SeoService
     private function generateHead(?string $append = null): string
     {
         $head = '';
-        if (setting('seo_description') && ! str_contains((string) $append, '<meta name="description"')) {
-            $head .= '<meta name="description" content="'.setting('seo_description').'">';
+        $desc = ($this->pageMeta['description'] ?? null) ?: setting('seo_description');
+        if ($desc && ! str_contains((string) $append, '<meta name="description"')) {
+            $head .= '<meta name="description" content="'.e($desc).'">';
         }
         if (setting('seo_keywords')) {
             $head .= '<meta name="keywords" content="'.setting('seo_keywords').'">';
@@ -135,6 +145,7 @@ class SeoService
         }
 
         $head .= $this->generateCanonical();
+        $head .= $this->generateHreflang();
         $head .= $this->generateOpenGraph();
         $head .= $this->generateTwitterCard();
 
@@ -146,13 +157,20 @@ class SeoService
         return '<link rel="canonical" href="'.e(url()->current()).'">';
     }
 
+    private function generateHreflang(): string
+    {
+        $url = e(url()->current());
+        return '<link rel="alternate" hreflang="fr" href="'.$url.'">'
+             . '<link rel="alternate" hreflang="x-default" href="'.$url.'">';
+    }
+
     private function generateOpenGraph(): string
     {
         $og = '';
 
-        $ogTitle = setting('seo_og_title') ?: setting('app_name');
-        $ogDesc = setting('seo_og_description') ?: setting('seo_description');
-        $ogImage = setting('seo_og_image') ?: setting('app_logo');
+        $ogTitle = ($this->pageMeta['title'] ?? null) ?: (setting('seo_og_title') ?: setting('app_name'));
+        $ogDesc  = ($this->pageMeta['description'] ?? null) ?: (setting('seo_og_description') ?: setting('seo_description'));
+        $ogImage = ($this->pageMeta['image'] ?? null) ?: (setting('seo_og_image') ?: setting('app_logo'));
 
         if ($ogTitle) {
             $og .= '<meta property="og:title" content="'.e($ogTitle).'">';
@@ -163,7 +181,11 @@ class SeoService
         $og .= '<meta property="og:url" content="'.e(url()->current()).'">';
         $og .= '<meta property="og:type" content="website">';
         if ($ogImage) {
-            $og .= '<meta property="og:image" content="'.e(asset($ogImage)).'">';
+            $og .= '<meta property="og:image" content="'.e(url($ogImage)).'">';
+        }
+        $siteName = setting('app_name');
+        if ($siteName) {
+            $og .= '<meta property="og:site_name" content="'.e($siteName).'">';
         }
 
         return $og;
@@ -172,6 +194,16 @@ class SeoService
     private function generateTwitterCard(): string
     {
         $twitter = '<meta name="twitter:card" content="summary_large_image">';
+
+        $title = ($this->pageMeta['title'] ?? null) ?: (setting('seo_og_title') ?: setting('app_name'));
+        $desc  = ($this->pageMeta['description'] ?? null) ?: (setting('seo_og_description') ?: setting('seo_description'));
+
+        if ($title) {
+            $twitter .= '<meta name="twitter:title" content="'.e($title).'">';
+        }
+        if ($desc) {
+            $twitter .= '<meta name="twitter:description" content="'.e($desc).'">';
+        }
 
         $twitterHandle = setting('seo_twitter_handle');
         if ($twitterHandle) {
