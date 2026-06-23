@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:gamerack.fr)",
+      "WebFetch(domain:cerbonix.net)",
+      "Bash(cp -a /var/www/clientxcms ~/gamerack-audit/)",
+      "Read(//root/**)",
+      "Bash(php artisan *)",
+      "Bash(mkdir -p /var/www/clientxcms/storage/framework/cache/data)",
+      "Bash(chown -R www-data:www-data /var/www/clientxcms/storage/)",
+      "Bash(chmod -R 775 /var/www/clientxcms/storage/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" -H \"Host: gamerack.fr\" http://localhost/)",
+      "Bash(sudo -u www-data php /var/www/clientxcms/artisan cache:clear)",
+      "Bash(sudo -u www-data php /var/www/clientxcms/artisan view:clear)",
+      "Bash(sudo -u www-data php /var/www/clientxcms/artisan config:clear)",
+      "Bash(sudo -u www-data php /var/www/clientxcms/artisan tinker '--execute= *)"
+    ]
+  }
+}
