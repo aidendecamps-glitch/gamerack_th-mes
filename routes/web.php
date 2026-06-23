@@ -44,11 +44,21 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/robots.txt', function () {
-    $content = "User-agent: *\n";
     if (setting('seo_disablereferencement')) {
-        $content .= "Disallow: /\n";
+        $content = "User-agent: *\nDisallow: /\n";
     } else {
-        $content .= "Disallow:\n";
+        $content  = "User-agent: *\n";
+        $content .= "Disallow: /admin/\n";
+        $content .= "Disallow: /client/\n";
+        $content .= "Disallow: /store/basket/\n";
+        $content .= "Disallow: /gateways/\n";
+        $content .= "Disallow: /locale/\n";
+        $content .= "Disallow: /darkmode\n";
+        $content .= "Disallow: /licensing/\n";
+        $content .= "Disallow: /docs/\n";
+        $content .= "Disallow: /*?*\n";
+        $content .= "\n";
+        $content .= "Sitemap: " . url('/sitemap.xml') . "\n";
     }
 
     return response($content, 200, ['Content-Type' => 'text/plain']);
