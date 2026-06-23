@@ -64,9 +64,10 @@
                 <p class="gr-footer-col-heading">Support</p>
                 <ul>
                     <li><a href="/client/support">Ouvrir un ticket</a></li>
-                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/faqs">FAQ</a></li>
                     <li><a href="https://discord.gg/gamerack" target="_blank" rel="noopener">Discord GameRack</a></li>
-			<li><a href="/status">Status</a></li>
+                    <li><a href="/status">Status</a></li>
                        @guest('web')
 			 <li><a href="{{ route('login') }}">Connexion</a></li>
                         @if (Route::has('register'))
