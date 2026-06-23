@@ -39,6 +39,31 @@ class FaqController extends Controller
         $pageDescription = __('faq::messages.client.general_description');
         app('seo')->setPageMeta(title: $pageTitle, description: $pageDescription);
 
+        $mainEntity = [];
+        foreach ($categories as $category) {
+            foreach ($category->faqs as $faq) {
+                $answer = trim(strip_tags($faq->trans('answer')));
+                if ($answer === '') {
+                    continue;
+                }
+                $mainEntity[] = [
+                    '@type' => 'Question',
+                    'name'  => $faq->trans('title'),
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text'  => $answer,
+                    ],
+                ];
+            }
+        }
+        if (! empty($mainEntity)) {
+            app('seo')->addJsonLd([
+                '@context'   => 'https://schema.org',
+                '@type'      => 'FAQPage',
+                'mainEntity' => $mainEntity,
+            ]);
+        }
+
         return view('faq::index', [
             'categories'    => $categories,
             'pageTitle'     => $pageTitle,

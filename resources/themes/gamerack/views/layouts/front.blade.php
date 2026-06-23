@@ -28,6 +28,50 @@
     @yield('styles')
     @vite('resources/themes/gamerack/css/app.scss')
     @vite('resources/themes/default/js/app.js')
+    @php
+        /* ── JSON-LD global : Organization + WebSite ── */
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type'    => 'Organization',
+            'name'     => setting('app_name'),
+            'url'      => url('/'),
+        ];
+        if ($appLogo = setting('app_logo')) {
+            $orgSchema['logo'] = ['@type' => 'ImageObject', 'url' => url($appLogo)];
+        }
+        $sameAs = [];
+        if ($handle = setting('seo_twitter_handle')) {
+            $sameAs[] = 'https://twitter.com/' . ltrim($handle, '@');
+        }
+        if (! empty($sameAs)) {
+            $orgSchema['sameAs'] = $sameAs;
+        }
+        if (app('extension')->extensionIsEnabled('contact')) {
+            $orgSchema['contactPoint'] = [
+                '@type'       => 'ContactPoint',
+                'contactType' => 'customer support',
+                'url'         => route('contact.index'),
+            ];
+        }
+
+        $websiteSchema = [
+            '@context'        => 'https://schema.org',
+            '@type'           => 'WebSite',
+            'name'            => setting('app_name'),
+            'url'             => url('/'),
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => [
+                    '@type'       => 'EntryPoint',
+                    'urlTemplate' => route('front.store.index') . '?search={search_term_string}',
+                ],
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    <script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    {!! app('seo')->renderJsonLd() !!}
     {!! app('seo')->head('front', $meta_append ?? null) !!}
     {!! app('seo')->favicon('front') !!}
     <style>

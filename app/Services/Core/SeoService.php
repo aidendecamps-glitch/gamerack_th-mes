@@ -27,6 +27,25 @@ class SeoService
 
     private array $pageMeta = [];
 
+    private array $jsonLd = [];
+
+    public function addJsonLd(array $schema): void
+    {
+        $this->jsonLd[] = $schema;
+    }
+
+    public function renderJsonLd(): string
+    {
+        $output = '';
+        foreach ($this->jsonLd as $schema) {
+            $output .= '<script type="application/ld+json">'
+                . json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                . '</script>';
+        }
+
+        return $output;
+    }
+
     public function setPageMeta(string $title = '', string $description = '', string $image = ''): void
     {
         if ($title !== '')       $this->pageMeta['title']       = $title;

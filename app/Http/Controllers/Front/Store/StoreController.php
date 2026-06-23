@@ -48,6 +48,10 @@ class StoreController extends Controller
         $products = collect();
 
         app('seo')->setPageMeta(title: $title, description: $subtitle);
+        app('seo')->addJsonLd($this->breadcrumb([
+            [trans('global.home'), url('/')],
+            [$title, route('front.store.index')],
+        ]));
 
         return view('front.store.index', compact('products', 'groups', 'title', 'subtitle'));
     }
@@ -70,6 +74,11 @@ class StoreController extends Controller
             \Session::flash('info', __('store.product.noproduct'));
         }
         app('seo')->setPageMeta(title: $title, description: $subtitle);
+        app('seo')->addJsonLd($this->breadcrumb([
+            [trans('global.home'), url('/')],
+            [trans('store.title'), route('front.store.index')],
+            [$title, $group->route()],
+        ]));
 
         return view('front.store.index', compact('group', 'groups', 'title', 'subtitle', 'products'));
     }
@@ -89,8 +98,52 @@ class StoreController extends Controller
             \Session::flash('info', __('store.product.noproduct'));
         }
         app('seo')->setPageMeta(title: $title, description: $subtitle);
+        app('seo')->addJsonLd($this->breadcrumb([
+            [trans('global.home'), url('/')],
+            [trans('store.title'), route('front.store.index')],
+            [$group->trans('name'), $group->route()],
+            [$title, $subgroup->route()],
+        ]));
+
+        $startPrice = $subgroup->startPrice();
+        if (! $startPrice->isFree() && $products->count() > 0) {
+            app('seo')->addJsonLd([
+                '@context' => 'https://schema.org',
+                '@type'    => 'Product',
+                'name'     => $title . ' — ' . setting('app_name'),
+                'description' => $subtitle ?: $title,
+                'brand'    => ['@type' => 'Brand', 'name' => setting('app_name')],
+                'offers'   => [
+                    '@type'           => 'AggregateOffer',
+                    'priceCurrency'   => strtoupper($startPrice->currency),
+                    'lowPrice'        => number_format($startPrice->displayPrice(), 2, '.', ''),
+                    'offerCount'      => $products->count(),
+                    'availability'    => 'https://schema.org/InStock',
+                    'url'             => $subgroup->route(),
+                ],
+            ]);
+        }
 
         return view('front.store.group', compact('group', 'title', 'subtitle', 'products', 'groups', 'subgroup'));
+    }
+
+    private function breadcrumb(array $items): array
+    {
+        $listItems = [];
+        foreach ($items as $i => [$name, $url]) {
+            $listItems[] = [
+                '@type'    => 'ListItem',
+                'position' => $i + 1,
+                'name'     => $name,
+                'item'     => $url,
+            ];
+        }
+
+        return [
+            '@context'        => 'https://schema.org',
+            '@type'           => 'BreadcrumbList',
+            'itemListElement' => $listItems,
+        ];
     }
 
     private function checkGroup(Group $group)
