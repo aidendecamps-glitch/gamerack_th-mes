@@ -1,0 +1,12 @@
+{
+    "uuid": "gamerack",
+    "name": "GameRack",
+    "description": "Thème premium dark gaming pour GameRack — hérite du thème par défaut, surcharge uniquement les layouts et la home. Anti-écrasement aux mises à jour ClientXCMS.",
+    "version": "1.0.0",
+    "parent_theme": "default",
+    "author": {
+        "name": "GameRack",
+        "email": "contact@gamerack.fr"
+    },
+    "demonstration": "https://gamerack.fr"
+}
