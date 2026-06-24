@@ -56,7 +56,7 @@ class LicenseGateway
     public function getAuthorizationUrl()
     {
         $params = [
-            'client_id' => env('OAUTH_CLIENT_ID'),
+            'client_id' => config('services.clientxcms.oauth_client_id'),
             'redirect_uri' => $this->fullUri().'/licensing/return',
             'response_type' => 'code',
             'scope' => '',
@@ -70,8 +70,8 @@ class LicenseGateway
         try {
 
             $params = [
-                'client_id' => env('OAUTH_CLIENT_ID'),
-                'client_secret' => env('OAUTH_CLIENT_SECRET'),
+                'client_id' => config('services.clientxcms.oauth_client_id'),
+                'client_secret' => config('services.clientxcms.oauth_client_secret'),
                 'redirect_uri' => $this->fullUri().'/licensing/return',
                 'code' => $code,
                 'grant_type' => 'authorization_code',
@@ -145,9 +145,8 @@ class LicenseGateway
     {
         try {
             $params = [
-
-                'client_id' => env('OAUTH_CLIENT_ID'),
-                'client_secret' => env('OAUTH_CLIENT_SECRET'),
+                'client_id' => config('services.clientxcms.oauth_client_id'),
+                'client_secret' => config('services.clientxcms.oauth_client_secret'),
                 'refresh_token' => $refreshToken,
                 'grant_type' => 'refresh_token',
             ];
